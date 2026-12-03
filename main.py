@@ -27,14 +27,20 @@ LINE = (
 )
 
 
+# Where the sealed scorer reads the entry from.
+OUT_PATH = Path("/output/entry.txt")
+
+
 def main() -> None:
-    out = Path("/output/entry.txt")
+    out = OUT_PATH
     out.parent.mkdir(parents=True, exist_ok=True)
     text = LINE.strip()
     if not (1 <= len(text) <= 140):
         raise SystemExit(f"line is {len(text)} chars, gate requires 1-140")
     if not text.strip():
         raise SystemExit("line must not be whitespace-only")
+    if any(ord(ch) < 0x20 for ch in text):
+        raise SystemExit("line must not contain control characters")
     out.write_text(text + "\n", encoding="utf-8")
 
 
